@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookNest | University Library Management Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="logo-box">BN</div>
+      <div>
+        <h1>BookNest</h1>
+        <span class="subtitle">Academic Library Portal</span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <span id="serverBadge" class="badge badge-checking">Checking Backend...</span>
+      <div id="userControls" class="user-controls hidden">
+        <span id="userBadge" class="user-pill"></span>
+        <button id="logoutBtn" class="btn btn-outline btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTHENTICATION VIEW -->
+  <main id="authSection" class="auth-wrapper">
+    <div class="auth-card">
+      <!-- Role Switcher -->
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" data-role="student">Student Portal</button>
+        <button type="button" class="role-tab" data-role="librarian">Librarian Portal</button>
+      </div>
+
+      <!-- STUDENT AUTH PANEL -->
+      <div id="studentAuthPanel">
+        <div class="auth-subtabs">
+          <button type="button" class="subtab active" data-mode="login">Student Login</button>
+          <button type="button" class="subtab" data-mode="register">New Student Sign Up</button>
+        </div>
+
+        <!-- Student Login Form -->
+        <form id="studentLoginForm" class="form-stack">
+          <p class="helper-text">Sign in with your allotted Student ID, Username, or Email ID.</p>
+          <div class="form-group">
+            <label for="loginIdentifier">Student ID / Username / Email</label>
+            <input type="text" id="loginIdentifier" placeholder="e.g., 101 or aarav@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="btn btn-primary full-width">Sign In as Student</button>
+          <div class="demo-hint">
+            Sample Student: <code>101</code> or <code>aarav@college.edu</code> / <code>pass123</code>
+          </div>
+        </form>
+
+        <!-- Student Registration Form -->
+        <form id="studentRegisterForm" class="form-stack hidden">
+          <p class="helper-text">Enter your Email ID, Username, and Password. A unique Student ID will be allotted automatically.</p>
+          <div class="form-group">
+            <label for="regEmail">Email ID</label>
+            <input type="email" id="regEmail" placeholder="student@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="regUsername">Username</label>
+            <input type="text" id="regUsername" placeholder="Choose a username" required />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" placeholder="Create a strong password" required />
+          </div>
+          <button type="submit" class="btn btn-primary full-width">Register & Get Student ID</button>
+        </form>
+
+        <!-- Allotted Student ID Banner -->
+        <div id="allottedIdBox" class="allotted-box hidden">
+          <div class="allotted-title">Registration Successful!</div>
+          <p>Your unique Student ID has been allotted:</p>
+          <div class="id-display">
+            <span id="allottedIdValue">---</span>
+            <button type="button" id="copyIdBtn" class="btn btn-sm btn-outline">Copy ID</button>
+          </div>
+          <small>Save this ID—you can use it to sign in and borrow books.</small>
+        </div>
+      </div>
+
+      <!-- LIBRARIAN AUTH PANEL -->
+      <div id="librarianAuthPanel" class="hidden">
+        <form id="librarianLoginForm" class="form-stack">
+          <p class="helper-text">Authorized Librarian access only for catalog management and reported book issues.</p>
+          <div class="form-group">
+            <label for="libIdentifier">Librarian Code or Email</label>
+            <input type="text" id="libIdentifier" placeholder="e.g., LIB-01 or meera@booknest.org" required />
+          </div>
+          <div class="form-group">
+            <label for="libPassword">Password</label>
+            <input type="password" id="libPassword" placeholder="Enter librarian password" required />
+          </div>
+          <button type="submit" class="btn btn-accent full-width">Sign In as Librarian</button>
+          <div class="demo-hint">
+            Sample Librarian: <code>LIB-01</code> / <code>admin123</code>
+          </div>
+        </form>
+      </div>
+
+      <div id="authMessage" class="alert hidden"></div>
+    </div>
+  </main>
+
+  <!-- STUDENT DASHBOARD -->
+  <section id="studentDashboard" class="dashboard container hidden">
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-label">Your Student ID</span>
+        <strong id="dashStudentId" class="stat-value">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Available Titles</span>
+        <strong id="dashAvailableCount" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Currently Borrowed</span>
+        <strong id="dashBorrowedCount" class="stat-value">0</strong>
+      </div>
+    </div>
+
+    <div id="studentToast" class="alert hidden"></div>
+
+    <!-- Library Catalog (Borrow or Report Issue) -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Library Book Catalog</h2>
+          <p class="muted">Borrow available copies directly or report a physical/content problem with a book.</p>
+        </div>
+        <input type="text" id="catalogSearch" class="search-input" placeholder="Search by title, author, or Book ID..." />
+      </div>
+
+      <div id="studentBookGrid" class="book-grid"></div>
+    </div>
+
+    <!-- My Borrowed Books -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>My Borrowed Books</h2>
+          <p class="muted">Active checkouts under your Student ID. Click Return Book when finished.</p>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Borrow Receipt ID</th>
+              <th>Book ID</th>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Borrow Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="borrowedTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIBRARIAN DASHBOARD -->
+  <section id="librarianDashboard" class="dashboard container hidden">
+    <div id="librarianToast" class="alert hidden"></div>
+
+    <div class="two-col">
+      <!-- Add Book Form (Librarian Exclusive) -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Add Book to Catalog</h2>
+            <p class="muted">Librarian-only privilege to register new titles and copies.</p>
+          </div>
+        </div>
+
+        <form id="addBookForm" class="form-stack">
+          <div class="form-group">
+            <label for="newBookTitle">Book Title</label>
+            <input type="text" id="newBookTitle" placeholder="e.g., Design Patterns" required />
+          </div>
+          <div class="form-group">
+            <label for="newBookAuthor">Author</label>
+            <input type="text" id="newBookAuthor" placeholder="e.g., Erich Gamma" required />
+          </div>
+          <div class="form-group">
+            <label for="newBookCopies">Available Copies</label>
+            <input type="number" id="newBookCopies" min="1" value="3" required />
+          </div>
+          <button type="submit" class="btn btn-accent">Add Book to Library</button>
+        </form>
+      </div>
+
+      <!-- Current Catalog Overview -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Current Catalog Inventory</h2>
+            <p class="muted">Live stock levels across all registered books.</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Book ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Available Copies</th>
+              </tr>
+            </thead>
+            <tbody id="librarianCatalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reported Book Issues Queue -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Reported Book Issues</h2>
+          <p class="muted">Problems reported by students (damaged pages, missing cover, wrong edition).</p>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket #</th>
+              <th>Book</th>
+              <th>Reported By (Student ID)</th>
+              <th>Issue Description</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="issuesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORT ISSUE MODAL -->
+  <div id="issueModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Report an Issue with Book</h3>
+        <button type="button" id="closeModalBtn" class="icon-close">&times;</button>
+      </div>
+      <form id="reportIssueForm" class="form-stack">
+        <input type="hidden" id="issueBookId" />
+        <p class="muted">Reporting problem for: <strong id="issueBookTitle"></strong></p>
+
+        <div class="form-group">
+          <label for="issueCategory">Problem Category</label>
+          <select id="issueCategory">
+            <option value="Damaged / Torn Pages">Damaged / Torn Pages</option>
+            <option value="Missing Pages or Chapters">Missing Pages or Chapters</option>
+            <option value="Damaged Cover / Binding">Damaged Cover / Binding</option>
+            <option value="Incorrect Edition / Catalog Info">Incorrect Edition / Catalog Info</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="issueDescription">Details</label>
+          <textarea id="issueDescription" rows="3" placeholder="Describe the issue (e.g., pages 42-48 are torn)..." required></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelIssueBtn" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-warning">Submit Issue Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
